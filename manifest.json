@@ -1,0 +1,16 @@
+{
+  "name": "SwiftVPN - Fast & Secure",
+  "short_name": "SwiftVPN",
+  "description": "Fast, easy, worldwide free VPN developed by Shafqat Khan.",
+  "start_url": "/swift-vpn/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/6195/6195699.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
