@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftVPN - Fast & Secure</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #0f172a; color: #fff; display: flex; justify-content: center; min-height: 100vh; }
+        .app { width: 100%; max-width: 400px; background: #1e293b; display: flex; flex-direction: column; position: relative; min-height: 100vh; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #334155; }
+        .logo { font-size: 20px; font-weight: bold; color: #38bdf8; }
+        .vip-btn { background: linear-gradient(45deg, #f59e0b, #ef4444); border: none; color: white; padding: 6px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        
+        /* Main Power Button */
+        .center-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .status { font-size: 16px; color: #94a3b8; margin-bottom: 20px; letter-spacing: 1px; }
+        .status.connected { color: #10b981; font-weight: bold; }
+        .power-btn { width: 150px; height: 150px; border-radius: 50%; background: #334155; border: 6px solid #475569; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 25px rgba(0,0,0,0.4); }
+        .power-btn.connected { background: #059669; border-color: #10b981; box-shadow: 0 0 35px rgba(16, 185, 129, 0.5); }
+        .timer { font-size: 28px; font-weight: bold; margin-top: 20px; font-variant-numeric: tabular-nums; }
+        
+        /* Speed Stats */
+        .stats { display: flex; justify-content: space-around; width: 100%; margin-top: 25px; background: #0f172a; padding: 12px; border-radius: 12px; }
+        .stat-box { text-align: center; }
+        .stat-label { font-size: 12px; color: #94a3b8; }
+        .stat-val { font-size: 16px; font-weight: bold; color: #38bdf8; }
+
+        /* Server Selector */
+        .server-card { background: #0f172a; margin: 15px 20px; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #334155; }
+        .server-info { display: flex; align-items: center; gap: 12px; }
+        .flag { font-size: 24px; }
+        
+        /* Banner Ad */
+        .ad-banner { background: #000; color: #64748b; text-align: center; padding: 12px; font-size: 12px; border-top: 1px solid #334155; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 10; }
+        .modal-content { background: #1e293b; width: 90%; max-width: 350px; padding: 20px; border-radius: 16px; border: 1px solid #475569; }
+        .server-list-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #334155; cursor: pointer; }
+        .server-list-item:hover { background: #334155; }
+        .vip-tag { background: #f59e0b; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+        .plan-card { background: #0f172a; padding: 15px; border-radius: 10px; border: 2px solid #f59e0b; margin: 15px 0; text-align: center; }
+        .btn-buy { width: 100%; background: #10b981; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .close-btn { width: 100%; background: transparent; color: #94a3b8; border: none; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="logo">⚡ SwiftVPN</div>
+        <button class="vip-btn" onclick="openModal('vipModal')">👑 Go VIP</button>
+    </div>
+
+    <div class="center-area">
+        <div id="statusText" class="status">NOT CONNECTED</div>
+        <button id="powerBtn" class="power-btn" onclick="toggleVPN()">CONNECT</button>
+        <div id="timer" class="timer">00:00:00</div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">↓ Download</div>
+                <div id="downSpeed" class="stat-val">0.0 Mbps</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">↑ Upload</div>
+                <div id="upSpeed" class="stat-val">0.0 Mbps</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="server-card" onclick="openModal('serverModal')">
+        <div class="server-info">
+            <span id="curFlag" class="flag">🇺🇸</span>
+            <div>
+                <div id="curName" style="font-weight:bold;">United States</div>
+                <div id="curPing" style="font-size:12px; color:#10b981;">Fast • 42 ms</div>
+            </div>
+        </div>
+        <span>▼</span>
+    </div>
+
+    <div class="ad-banner">📢 Google AdMob Banner Ad Space (Free Users Only)</div>
+</div>
+
+<!-- Server Selection Modal -->
+<div id="serverModal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:15px;">Select Location</h3>
+        <div class="server-list-item" onclick="selectServer('🇺🇸','United States','42 ms', false)">
+            <span>🇺🇸 United States (Free)</span> <span style="color:#10b981;">42ms</span>
+        </div>
+        <div class="server-list-item" onclick="selectServer('🇩🇪','Germany','58 ms', false)">
+            <span>🇩🇪 Germany (Free)</span> <span style="color:#10b981;">58ms</span>
+        </div>
+        <div class="server-list-item" onclick="selectServer('🇸🇬','Singapore','65 ms', false)">
+            <span>🇸🇬 Singapore (Free)</span> <span style="color:#10b981;">65ms</span>
+        </div>
+        <div class="server-list-item" onclick="selectServer('🇬🇧','United Kingdom','28 ms', true)">
+            <span>🇬🇧 UK London <span class="vip-tag">VIP</span></span> <span style="color:#f59e0b;">28ms</span>
+        </div>
+        <div class="server-list-item" onclick="selectServer('🇦🇪','UAE Dubai','18 ms', true)">
+            <span>🇦🇪 UAE Dubai <span class="vip-tag">VIP</span></span> <span style="color:#f59e0b;">18ms</span>
+        </div>
+        <button class="close-btn" onclick="closeModal('serverModal')">Close</button>
+    </div>
+</div>
+
+<!-- VIP Subscription Modal -->
+<div id="vipModal" class="modal">
+    <div class="modal-content">
+        <h2 style="text-align:center; color:#f59e0b;">👑 Upgrade to Premium</h2>
+        <p style="text-align:center; color:#94a3b8; font-size:13px; margin-top:5px;">Unlock blazing fast worldwide servers & zero ads!</p>
+        <div class="plan-card">
+            <div style="font-size:14px; color:#38bdf8;">MONTHLY PLAN</div>
+            <div style="font-size:28px; font-weight:bold; margin:8px 0;">$4.99 <span style="font-size:14px; color:#94a3b8;">/ month</span></div>
+            <div style="font-size:12px; color:#cbd5e1;">✔ No Ads &nbsp; ✔ All VIP Servers &nbsp; ✔ 10x Speed</div>
+        </div>
+        <button class="btn-buy" onclick="buyVIP()">Subscribe Now</button>
+        <button class="close-btn" onclick="closeModal('vipModal')">Maybe Later</button>
+    </div>
+</div>
+
+<script>
+    let connected = false;
+    let isVIP = false;
+    let timerInt, speedInt, seconds = 0;
+
+    function toggleVPN() {
+        const btn = document.getElementById('powerBtn');
+        const status = document.getElementById('statusText');
+        
+        if (!connected) {
+            if (!isVIP) alert("📢 [AdMob Interstitial Ad Playing...] — Close Ad to Connect!");
+            connected = true;
+            btn.classList.add('connected');
+            btn.innerText = 'STOP';
+            status.classList.add('connected');
+            status.innerText = 'CONNECTED SECURELY';
+            
+            timerInt = setInterval(() => {
+                seconds++;
+                let h = String(Math.floor(seconds / 3600)).padStart(2,'0');
+                let m = String(Math.floor((seconds % 3600) / 60)).padStart(2,'0');
+                let s = String(seconds % 60).padStart(2,'0');
+                document.getElementById('timer').innerText = `${h}:${m}:${s}`;
+            }, 1000);
+
+            speedInt = setInterval(() => {
+                document.getElementById('downSpeed').innerText = (Math.random() * 40 + (isVIP ? 80 : 15)).toFixed(1) + ' Mbps';
+                document.getElementById('upSpeed').innerText = (Math.random() * 15 + (isVIP ? 30 : 5)).toFixed(1) + ' Mbps';
+            }, 1000);
+        } else {
+            connected = false;
+            clearInterval(timerInt);
+            clearInterval(speedInt);
+            seconds = 0;
+            btn.classList.remove('connected');
+            btn.innerText = 'CONNECT';
+            status.classList.remove('connected');
+            status.innerText = 'NOT CONNECTED';
+            document.getElementById('timer').innerText = '00:00:00';
+            document.getElementById('downSpeed').innerText = '0.0 Mbps';
+            document.getElementById('upSpeed').innerText = '0.0 Mbps';
+        }
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function selectServer(flag, name, ping, vipOnly) {
+        if (vipOnly && !isVIP) {
+            closeModal('serverModal');
+            openModal('vipModal');
+            return;
+        }
+        document.getElementById('curFlag').innerText = flag;
+        document.getElementById('curName').innerText = name;
+        document.getElementById('curPing').innerText = `Fast • ${ping}`;
+        closeModal('serverModal');
+    }
+
+    function buyVIP() {
+        isVIP = true;
+        document.querySelector('.ad-banner').style.display = 'none';
+        document.querySelector('.vip-btn').innerText = '👑 VIP Active';
+        alert("Congratulations! VIP Activated — All Ads Removed & VIP Servers Unlocked!");
+        closeModal('vipModal');
+    }
+</script>
+</body>
+</html>
